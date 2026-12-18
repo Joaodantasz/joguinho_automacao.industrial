@@ -1,38 +1,97 @@
+/* =====================================================================
+   LINHA DE PRODUÇÃO 4.0 - style.css
+   Estrutura do arquivo:
+   1) Cores e tema claro/escuro
+   2) Layout geral e barra do topo (HUD)
+   3) Cartões, textos e botões
+   4) Esteira, peças e animações
+   5) Painel do sensor e botões de jogo
+   ===================================================================== */
+
+/* ---------- 1) CORES E TEMA ----------
+   Variáveis CSS (--nome) guardam as cores num só lugar. Para mudar o
+   visual do jogo todo, basta alterar aqui. Elas são usadas com var(--nome).
+   --bg = fundo da página       --card = fundo dos cartões
+   --tx = cor do texto          --mut = texto secundário (cinza)
+   --pri = laranja principal    --ok = verde de acerto
+   --bad = vermelho de erro     --line = cor das bordas
+   --st = fundo da área da esteira   --belt = cor da esteira */
+   
 :root{--bg:#eef1f5;--card:#fff;--tx:#14202e;--mut:#5b6b7d;--pri:#f59e0b;--ok:#16a34a;--bad:#dc2626;--line:#d5dce5;--st:#dfe6ee;--belt:#334155;
+/* env(safe-area-inset-...) evita que o conteúdo fique atrás do notch ou
+   da barra do celular */
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+/* Se o celular estiver no modo escuro, troca as cores das variáveis */
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f172a;--card:#1e293b;--tx:#f1f5f9;--mut:#94a3b8;--line:#334155;--st:#162133;--belt:#0b1220}}
+/* Mesma paleta escura, caso o tema seja forçado pelo atributo data-theme */
 :root[data-theme="dark"]{--bg:#0f172a;--card:#1e293b;--tx:#f1f5f9;--mut:#94a3b8;--line:#334155;--st:#162133;--belt:#0b1220}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
+
+/* ---------- 2) LAYOUT GERAL ---------- */
+/* Todos os elementos contam borda e padding dentro da largura definida.
+   O highlight azul ao tocar no celular é desativado. */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+/* user-select:none impede selecionar texto sem querer ao tocar rápido no jogo */
 body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;user-select:none}
+/* Container central: no celular ocupa a tela toda, em telas maiores fica com no máximo 480px */
 .wrap{max-width:480px;margin:0 auto;padding:12px}
+/* Barra do topo com pontos, fase, combo e vidas, distribuídos igualmente (flex) */
 .hud{display:flex;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;font-weight:800;font-size:18px}
+/* O rótulo pequeno embaixo de cada número ("pontos", "fase"...) */
 .hud small{display:block;font-weight:400;color:var(--mut);font-size:11px}
+
+/* ---------- 3) CARTÕES, TEXTOS E BOTÕES ---------- */
+/* Cartão das telas de texto. A animação "pop" faz ele subir suavemente ao aparecer */
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:10px;animation:pop .35s}
+/* Animação "pop": começa 12px mais embaixo e invisível, termina na posição normal */
 @keyframes pop{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
+/* Etiqueta laranja pequena no topo do cartão (ex.: "FASE 1") */
 .tag{color:var(--pri);font-weight:800;font-size:13px;margin:0}
 h1,h2{margin:.25em 0}p{line-height:1.45}
+/* Botão grande de ação (Começar, Próxima fase etc.). min-height de 52px facilita o toque no celular */
 .btn{border:0;border-radius:14px;padding:14px;font-size:16px;font-weight:800;color:#fff;background:var(--pri);width:100%;min-height:52px;cursor:pointer}
+
+/* ---------- 4) ESTEIRA, PEÇAS E ANIMAÇÕES ---------- */
+/* Área do jogo. position:relative permite posicionar as peças dentro dela
+   com position:absolute. overflow:hidden esconde as peças fora da área. */
 .stage{position:relative;height:200px;margin-top:10px;border-radius:16px;background:var(--st);border:1px solid var(--line);overflow:hidden}
+/* A esteira: faixa escura na parte de baixo da área */
 .belt{position:absolute;left:0;right:0;bottom:0;height:34px;background:var(--belt);border-top:4px solid #475569}
+/* Os "dentes" da esteira: listras repetidas que se movem para parecer que ela gira */
 .belt:after{content:"";position:absolute;inset:auto 0 6px 0;height:6px;background:repeating-linear-gradient(90deg,#64748b 0 14px,transparent 14px 28px);animation:roll .5s linear infinite}
+/* Desloca o fundo 28px (o tamanho de um ciclo de listra) para criar o movimento contínuo */
 @keyframes roll{to{background-position:28px 0}}
+/* Brilho laranja suave sobre a área da esteira (efeito de iluminação) */
 .zone{position:absolute;left:0;right:0;top:0;bottom:34px;background:linear-gradient(180deg,transparent,rgba(245,158,11,.10))}
+/* Cada peça. A posição horizontal (left) é atualizada pelo JavaScript a cada quadro.
+   translateX(-50%) centraliza a peça no ponto indicado. */
 .it{position:absolute;bottom:30px;transform:translateX(-50%);text-align:center;width:84px;transition:filter .2s}
-.it b{display:block;font-size:46px;line-height:1.1}
-.it small{display:block;font-size:11px;font-weight:700}
+.it b{display:block;font-size:46px;line-height:1.1}   /* o emoji da peça */
+.it small{display:block;font-size:11px;font-weight:700}   /* o nome da peça */
+/* Peça da vez: recebe um brilho laranja ao redor */
 .it.tgt{filter:drop-shadow(0 0 8px var(--pri))}
+/* Peça respondida certo (.up) sobe e some; errado (.bad) cai girando e some.
+   "forwards" mantém o estado final da animação. */
 .it.up{animation:up .3s forwards}.it.bad{animation:bad .35s forwards}
 @keyframes up{to{transform:translate(-50%,-90px) scale(.5);opacity:0}}
 @keyframes bad{to{transform:translate(-50%,40px) rotate(40deg);opacity:0}}
+/* Mensagem curta no topo da esteira ("Boa!", "Peça errada!"). Fica invisível
+   até o JavaScript adicionar a classe .on; .ok deixa verde e .no deixa vermelha. */
 #alerta{position:absolute;top:8px;left:0;right:0;text-align:center;font-weight:900;font-size:18px;opacity:0;transition:opacity .2s}
 #alerta.on{opacity:1}#alerta.ok{color:var(--ok)}#alerta.no{color:var(--bad)}
+/* Efeito da parada de emergência: a área pisca em vermelho por meio segundo */
 .stage.estop{animation:flash .5s}
 @keyframes flash{30%{background:rgba(220,38,38,.35)}}
+
+/* ---------- 5) PAINEL DO SENSOR E BOTÕES DE JOGO ---------- */
+/* Painel que mostra a leitura do sensor. A fonte monoespaçada lembra um display técnico. */
 .read{margin:10px 0;padding:10px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-family:ui-monospace,Menlo,monospace;font-size:13px;min-height:42px}
+/* Linha dos botões de resposta: flex divide o espaço igualmente entre eles */
 .row{display:flex;gap:8px}
 .row button{flex:1;border:0;border-radius:14px;min-height:64px;font-size:15px;font-weight:800;color:#fff;cursor:pointer;background:#2563eb}
+/* 2º botão roxo; botão de emergência (.e) vermelho; ao tocar (:active) o botão encolhe um pouco */
 .row button:nth-child(2){background:#7c3aed}.row button.e{background:var(--bad)}.row button:active{transform:scale(.96)}
+/* Estrelas e caixas de destaque ("Como jogar", "Você sabia?") */
 .stars{font-size:38px;text-align:center}
 .box{background:var(--bg);border-radius:12px;padding:10px;margin:8px 0;font-size:14px}
 ul{padding-left:18px;line-height:1.7}
